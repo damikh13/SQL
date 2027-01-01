@@ -106,3 +106,60 @@
 а целостность связей между сущностями обеспечивается внешними ключами.
 
 При предполагаемых объёмах данных (около 55 тыс. броней и 60 тыс. платежей в год) усложнять структуру хранения данных за счёт их дублирования ради отказа от JOIN нецелесообразно.
+
+## Запуск smoke-test'а
+
+```SQL
+select * from users;
+```
+
+```
+   │ id │ full_name   │ email             │ phone │ user_role │ created_at
+───┼────┼─────────────┼───────────────────┼───────┼───────────┼──────────────────────────────────────
+ 1 │  1 │ Alice Brown │ alice@example.com │ <nil> │ customer  │ 2027-01-01 23:19:08.571267 +0000 UTC
+```
+
+```SQL
+select * from workspaces;
+```
+
+```
+   │ id │ code  │ capacity │ hourly_rate │ is_active
+───┼────┼───────┼──────────┼─────────────┼───────────
+ 1 │  1 │ A-101 │        4 │ 500.00      │ true
+ 2 │  2 │ A-102 │        6 │ 750.00      │ true
+```
+
+```SQL
+select * from bookings;
+```
+
+```
+   │ id │ user_id │ workspace_id │ starts_at                     │ ends_at                       │ total_price │ status  │ created_at                           │ checked_in_at
+───┼────┼─────────┼──────────────┼───────────────────────────────┼───────────────────────────────┼─────────────┼─────────┼──────────────────────────────────────┼───────────────
+ 1 │  1 │       1 │            1 │ 2027-01-10 09:00:00 +0000 UTC │ 2027-01-10 11:00:00 +0000 UTC │ 1000.00     │ pending │ 2027-01-01 23:19:31.548065 +0000 UTC │ <nil>
+```
+
+```SQL
+INSERT INTO bookings (
+    user_id,
+    workspace_id,
+    starts_at,
+    ends_at,
+    total_price
+)
+VALUES (
+    999999,
+    999999,
+    '2027-01-10 12:00:00+03',
+    '2027-01-10 14:00:00+03',
+    1000
+);
+
+```
+
+```
+Call execution failed after 0.001 seconds
+Reason:
+    pq: insert or update on table "bookings" violates foreign key constraint "bookings_user_id_fkey"
+```
